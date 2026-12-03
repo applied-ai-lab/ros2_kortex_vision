@@ -33,7 +33,7 @@ public:
   Vision(const rclcpp::NodeOptions& options);
   ~Vision();
   rclcpp::node_interfaces::NodeBaseInterface::SharedPtr getNodeBaseInterface();
-  void run();
+  void run(bool spin = true);  // blocks until quit(); spin = false when an executor spins the node
   void quit();
 
 private:
@@ -49,7 +49,8 @@ private:
   // ROS elements
   std::shared_ptr<rclcpp::Node> node_;
   std::shared_ptr<camera_info_manager::CameraInfoManager> camera_info_manager_;
-  std::shared_ptr<image_transport::CameraPublisher> camera_publisher_;
+  image_transport::Publisher image_publisher_;
+  rclcpp::Publisher<sensor_msgs::msg::CameraInfo>::SharedPtr info_publisher_;
 
   // Node status booleans
   std::atomic<bool> is_started_;
