@@ -52,13 +52,20 @@ ament_target_dependencies(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
   "${GSTREAMER_LIBRARIES}")
 
+# Composable node ros_kortex_vision::VisionComponent (Frank).
+add_library(${PROJECT_NAME}_component SHARED src/vision_component.cpp)
+ament_target_dependencies(${PROJECT_NAME}_component
+  ${THIS_PACKAGE_INCLUDE_DEPENDS})
+target_link_libraries(${PROJECT_NAME}_component ${PROJECT_NAME})
+rclcpp_components_register_nodes(${PROJECT_NAME}_component "ros_kortex_vision::VisionComponent")
+
 add_executable(${PROJECT_NAME}_node src/vision_node.cpp)
 ament_target_dependencies(${PROJECT_NAME}_node
   ${THIS_PACKAGE_INCLUDE_DEPENDS})
 target_link_libraries(${PROJECT_NAME}_node ${PROJECT_NAME})
 
 # Install directives
-install(TARGETS ${PROJECT_NAME} 
+install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}_component
   EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib

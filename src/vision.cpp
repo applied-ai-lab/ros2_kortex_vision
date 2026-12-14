@@ -31,8 +31,10 @@ namespace ros_kortex_vision
 Vision::Vision(const rclcpp::NodeOptions& options)
   : node_{ std::make_shared<rclcpp::Node>(NODE_NAME, options) }
   , camera_info_manager_{ std::make_shared<camera_info_manager::CameraInfoManager>(node_.get()) }
-  , camera_publisher_{ std::make_shared<image_transport::CameraPublisher>(
-        image_transport::create_camera_publisher(node_.get(), "image_raw")) }
+  // Images best effort (a late frame is dropped, not resent); camera_info stays reliable (small, and
+  // consumers such as depth_image_proc subscribe to it reliably), as realsense2_camera does.
+  , image_publisher_{ image_transport::create_publisher(node_.get(), "image_raw", rmw_qos_profile_sensor_data) }
+  , info_publisher_{ node_->create_publisher<sensor_msgs::msg::CameraInfo>("camera_info", 10) }
   , is_started_(false)
   , stop_requested_(false)
   , quit_requested_(false)
@@ -445,7 +447,8 @@ bool Vision::publish()
   std::copy(buf_data, (buf_data) + (buf_size), img->data.begin());
 
   // publish the image/info
-  camera_publisher_->publish(img, cinfo);
+  image_publisher_.publish(img);
+  info_publisher_->publish(*cinfo);
 
   gst_buffer_unmap(buf, &map);
   gst_sample_unref(sample);
@@ -518,7 +521,7 @@ void Vision::quit()
   }
 }
 
-void Vision::run()
+void Vision::run(bool spin)
 {
   // Start the node, raise exceptions if there are any errors on initialization.
   if (!configure())
@@ -562,7 +565,10 @@ void Vision::run()
         stop();
       }
     }
-    rclcpp::spin_some(node_);
+    if (spin)  // as a component the container's executor spins the node
+    {
+      rclcpp::spin_some(node_);
+    }
     max_pub_rate_->sleep();
   }
 }

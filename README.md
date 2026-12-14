@@ -1,3 +1,8 @@
+> **Frank fork** (applied-ai-lab, branch `frank`): images are published best effort
+> (`rmw_qos_profile_sensor_data`; `camera_info` stays reliable, as realsense2_camera does), and the node is
+> also a composable node, `ros_kortex_vision::VisionComponent` (capture loop on its own thread; the
+> container spins the node). `kinova_vision_node` is unchanged otherwise.
+
 # KINOVA KORTEX™ Vision module package
 
 ## Overview
